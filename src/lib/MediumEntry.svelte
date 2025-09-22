@@ -13,139 +13,182 @@
   let { component } = $props();
   let activeComponent = $state("");
   activeComponent = component ?? "";
-  let CurrentComponent: Component<any, any, any> | undefined = $state(undefined);
+  let CurrentComponent: Component<any, any, any> | undefined =
+    $state(undefined);
   let currentProps = $state({});
   $effect(() => {
     console.log(activeComponent);
     if (activeComponent === "goals") {
-        CurrentComponent = GoalsEntry;
-        currentProps = {
-            checkedGoals: user.entries.find((entry) => entry.date === user.currentDate.format("MMMM D, YYYY"))?.goals ?? [], 
-            goals: user.goals, 
-            onToggleGoal: (goal: string) => {
-                const index = user.entries.findIndex((entry) => entry.date === user.currentDate.format("MMMM D, YYYY"));
-                if (index === -1) {
-                    user.entries.push({
-                        date: user.currentDate.format("MMMM D, YYYY"),
-                        journal: "",
-                        audioFiles: [],
-                        goals: [goal],
-                        minutes: 0,
-                    });
-                    user.entries.sort((entryA, entryB) => dayjs(entryA.date).diff(dayjs(entryB.date)))
-                    }
-                else {
-                    if(user.entries[index].goals?.includes(goal)) {
-                        user.entries[index].goals.splice(user.entries[index].goals.indexOf(goal), 1);
-                        console.log(user.entries[index].goals);
-                    }
-                    else {
-                        user.entries[index].goals?.push(goal);
-                    }
-                } 
+      CurrentComponent = GoalsEntry;
+      currentProps = {
+        checkedGoals:
+          user.entries.find(
+            (entry) => entry.date === user.currentDate.format("MMMM D, YYYY")
+          )?.goals ?? [],
+        goals: user.goals,
+        onToggleGoal: (goal: string) => {
+          const index = user.entries.findIndex(
+            (entry) => entry.date === user.currentDate.format("MMMM D, YYYY")
+          );
+          if (index === -1) {
+            user.entries.push({
+              date: user.currentDate.format("MMMM D, YYYY"),
+              journal: "",
+              audioFiles: [],
+              goals: [goal],
+              minutes: 0,
+            });
+            user.entries.sort((entryA, entryB) =>
+              dayjs(entryA.date).diff(dayjs(entryB.date))
+            );
+          } else {
+            if (user.entries[index].goals?.includes(goal)) {
+              user.entries[index].goals.splice(
+                user.entries[index].goals.indexOf(goal),
+                1
+              );
+              console.log(user.entries[index].goals);
+            } else {
+              user.entries[index].goals?.push(goal);
             }
-        }
+          }
+        },
+      };
+    } else if (activeComponent === "logs") {
+      CurrentComponent = PracticeLogs;
+      currentProps = {
+        files:
+          user.entries.find(
+            (entry) => entry.date === user.currentDate.format("MMMM D, YYYY")
+          )?.audioFiles ?? [],
+        onUpload: (fileURL: string) => {
+          const index = user.entries.findIndex(
+            (entry) => entry.date === user.currentDate.format("MMMM D, YYYY")
+          );
+          if (index === -1) {
+            user.entries.push({
+              date: user.currentDate.format("MMMM D, YYYY"),
+              journal: "",
+              audioFiles: [fileURL],
+              goals: [],
+              minutes: 0,
+            });
+            user.entries.sort((entryA, entryB) =>
+              dayjs(entryA.date).diff(dayjs(entryB.date))
+            );
+          } else {
+            user.entries[index].audioFiles?.push(fileURL);
+          }
+        },
+      };
+    } else if (activeComponent.startsWith("ssplitter")) {
+      CurrentComponent = SmallSplitter;
+      const slots = activeComponent.slice(9).split("-");
+      currentProps = { slot1: slots[0], slot2: slots[1], slot3: slots[2] };
+    } else {
+      CurrentComponent = undefined;
     }
-    else if (activeComponent === "logs") {
-        CurrentComponent = PracticeLogs;
-        currentProps = {
-            files: user.entries.find((entry) => entry.date === user.currentDate.format("MMMM D, YYYY"))?.audioFiles ?? [],
-            onUpload: (fileURL: string) => {
-                const index = user.entries.findIndex((entry) => entry.date === user.currentDate.format("MMMM D, YYYY"));
-                if (index === -1) {
-                    user.entries.push({
-                        date: user.currentDate.format("MMMM D, YYYY"),
-                        journal: "",
-                        audioFiles: [fileURL],
-                        goals: [],
-                        minutes: 0,
-                    });
-                    user.entries.sort((entryA, entryB) => dayjs(entryA.date).diff(dayjs(entryB.date)))
-                    }
-                else {
-                    user.entries[index].audioFiles?.push(fileURL);
-                } 
-            }
-        };
-    }
-    else if (activeComponent.startsWith("ssplitter")) {
-        CurrentComponent = SmallSplitter;
-        const slots = activeComponent.slice(9).split("-");
-        currentProps = {slot1: slots[0], slot2: slots[1], slot3: slots[2]};
-    }
-    else {
-        CurrentComponent = undefined;
-    }
-  })
-
+  });
 </script>
 
 <main>
-    {#snippet body()}
-        <button onclick="{() => {activeComponent = "logs"; showModal = false;}}">Audio Logs</button>
-        <button onclick="{() => {activeComponent = "goals"; showModal = false;}}">Goals</button>
-        <button onclick="{() => {activeComponent = "ssplitter"; showModal = false;}}">Splitter</button>
-    {/snippet}
-    <Modal title="Select an entry type" show={showModal} content={body} onClose={() => {showModal = false}}></Modal>
-    {#if CurrentComponent}
-        <div class="close-container">
-            <div class="close" onclick="{() => {activeComponent = "";}}">
-                <img src={Close} />
-            </div>
-        </div>
-        <CurrentComponent {...currentProps}></CurrentComponent>        
-    {:else}
-        <div class="add-entry" onclick="{() => {showModal = true}}">
-            <p>Add entry...</p>
-        </div>    
-    {/if}
+  {#snippet body()}
+    <button
+      onclick={() => {
+        activeComponent = "logs";
+        showModal = false;
+      }}>Audio Logs</button
+    >
+    <button
+      onclick={() => {
+        activeComponent = "goals";
+        showModal = false;
+      }}>Goals</button
+    >
+    <button
+      onclick={() => {
+        activeComponent = "ssplitter";
+        showModal = false;
+      }}>Splitter</button
+    >
+  {/snippet}
+  <Modal
+    title="Select an entry type"
+    show={showModal}
+    content={body}
+    onClose={() => {
+      showModal = false;
+    }}
+  ></Modal>
+  {#if CurrentComponent}
+    <div class="close-container">
+      <div
+        class="close"
+        onclick={() => {
+          activeComponent = "";
+        }}
+      >
+        <img src={Close} />
+      </div>
+    </div>
+    <CurrentComponent {...currentProps}></CurrentComponent>
+  {:else}
+    <div
+      class="add-entry"
+      onclick={() => {
+        showModal = true;
+      }}
+    >
+      <p>Add entry...</p>
+    </div>
+  {/if}
 </main>
 
 <style>
-    main {
-        width: 100%;
-    }
-    .close-container {
-        width: 100%;
-        display: flex;
-        justify-content: flex-end;
-        height: 15px;
-    }
-    .close {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 15px;
-        width: 15px;
-        border-radius: 50%;
-        margin: 0;
-        padding: 0;
-        
-        background-color: #d9d9d9;
+  main {
+    width: 100%;
+  }
+  .close-container {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    height: 15px;
+  }
+  .close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 15px;
+    width: 15px;
+    border-radius: 50%;
+    margin: 0;
+    padding: 0;
 
-        &:hover {
-            background-color: #aaaaaa;
-            cursor: pointer;
-        }
-        &:active {
-            background-color: #999999;
-        }
+    background-color: #d9d9d9;
+
+    &:hover {
+      background-color: #aaaaaa;
+      cursor: pointer;
     }
-    .add-entry {
-        border: 5px #d9d9d9 dashed;
-        height: 100%;
-        width: 100%;
-        border-radius: 15px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        p {
-            font-weight: 500;
-            color: #d9d9d9;
-        }
-        &:hover {
-            background-color: #eeeeee;
-            cursor: pointer;
-        }
+    &:active {
+      background-color: #999999;
     }
+  }
+  .add-entry {
+    border: 5px #d9d9d9 dashed;
+    height: 100%;
+    width: 100%;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    p {
+      font-weight: 500;
+      color: #d9d9d9;
+    }
+    &:hover {
+      background-color: #eeeeee;
+      cursor: pointer;
+    }
+  }
 </style>

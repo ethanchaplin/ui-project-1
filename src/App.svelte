@@ -4,8 +4,8 @@
   import LargeEntry from "./lib/LargeEntry.svelte";
   import SaveButton from "./assets/save.svg";
   import SettingsButton from "./assets/settings.svg";
-  import EditButton from './assets/edit.svg'
-  import { user } from "./user.svelte"
+  import EditButton from "./assets/edit.svg";
+  import { user } from "./user.svelte";
   import Modal from "./lib/Modal.svelte";
 
   let primaryColor = $state("#68CAFF");
@@ -17,44 +17,61 @@
 
 <main>
   {#snippet body()}
-      <div class="settings">
-        <div class="row">
-          <input type="color" bind:value={primaryColor}/>
-          <p>Primary Color</p>
-        </div>
-        <div class="row">
-          <input type="color" bind:value={secondaryColor}/>
-          <p>Secondary Color</p>
-        </div>
-        <button onclick="{
-          () => {primaryColor = "#68CAFF"; secondaryColor = "#D4F0FF"}
-        }">Reset Colors</button>
-        <div class="row">
-          <p>Daily Practice Goal</p>
-          <input type="number" bind:value={avgGoalMinutes} />
-        </div>
+    <div class="settings">
+      <div class="row">
+        <input type="color" bind:value={primaryColor} />
+        <p>Primary Color</p>
       </div>
+      <div class="row">
+        <input type="color" bind:value={secondaryColor} />
+        <p>Secondary Color</p>
+      </div>
+      <button
+        onclick={() => {
+          primaryColor = "#68CAFF";
+          secondaryColor = "#D4F0FF";
+        }}>Reset Colors</button
+      >
+      <div class="row">
+        <p>Daily Practice Goal</p>
+        <input type="number" bind:value={avgGoalMinutes} />
+      </div>
+    </div>
   {/snippet}
-  <Modal title="Settings" show={showModal} content={body} onClose={() => {showModal = false}}></Modal>
+  <Modal
+    title="Settings"
+    show={showModal}
+    content={body}
+    onClose={() => {
+      showModal = false;
+    }}
+  ></Modal>
   <div class="navbar" style="background-color: {primaryColor}">
-    <h2>
-      InstruMental
-    </h2>
+    <h2>InstruMental</h2>
     <div class="buttons">
-      <img src={SettingsButton} onclick="{() => showModal = true}"/>
+      <img src={SettingsButton} onclick={() => (showModal = true)} />
       <img src={SaveButton} />
     </div>
   </div>
   <div class="journal-margin">
     <div class="journal">
       <div class="main-journal">
-        <DateChooser selectedDate={user.currentDate} activeDates={user.entries.map((e) => e.date)} handleDate={(date: Dayjs) => {
-          user.currentDate = date;
-        }}></DateChooser>
-        <div class="journal-entry {user.currentDate.isAfter(dayjs()) ? 'disabled': ''}">
+        <DateChooser
+          selectedDate={user.currentDate}
+          activeDates={user.entries.map((e) => e.date)}
+          handleDate={(date: Dayjs) => {
+            user.currentDate = date;
+          }}
+        ></DateChooser>
+        <div
+          class="journal-entry {user.currentDate.isAfter(dayjs())
+            ? 'disabled'
+            : ''}"
+        >
           <div class="entries">
             <div class="entry-row">
-              <LargeEntry component="msplitterlogs=goals=ssplitterminutes"></LargeEntry>
+              <LargeEntry component="msplitterlogs=goals=ssplitterminutes"
+              ></LargeEntry>
             </div>
             <div class="entry-row">
               <LargeEntry component="journal"></LargeEntry>
@@ -68,11 +85,25 @@
           <h3>Active since {user.entries[0].date}</h3>
           <p><b>{user.entries.length}</b> days entered</p>
         </div>
-        <div class="achievements card" style="background-color: {secondaryColor}">
+        <div
+          class="achievements card"
+          style="background-color: {secondaryColor}"
+        >
           <h2>Daily Minutes Average</h2>
-          <p><b>{(user.entries.map((entry) => entry.minutes).reduce((a, b) => a + b) / user.entries.length).toFixed(2)}</b>/{avgGoalMinutes} minutes</p>
+          <p>
+            <b
+              >{(
+                user.entries
+                  .map((entry) => entry.minutes)
+                  .reduce((a, b) => a + b) / user.entries.length
+              ).toFixed(2)}</b
+            >/{avgGoalMinutes} minutes
+          </p>
         </div>
-        <div class="trends card" style="background-color: {secondaryColor}"></div>
+        <div
+          class="trends card"
+          style="background-color: {secondaryColor}"
+        ></div>
       </div>
     </div>
   </div>
