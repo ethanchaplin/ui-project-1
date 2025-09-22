@@ -19,7 +19,7 @@
     }
     textarea {
         height: 180px;
-        width: 1120px;
+        width: 100%;
         border-radius: 5px;
         border: 3px solid #D9D9D9;
         resize: none;

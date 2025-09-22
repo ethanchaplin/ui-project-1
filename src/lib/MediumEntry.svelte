@@ -6,13 +6,17 @@
   import { user } from "../user.svelte";
   import Close from "../assets/close.svg";
   import dayjs from "dayjs";
+  import Modal from "./Modal.svelte";
+
+  let showModal = $state(false);
 
   let { component } = $props();
   let activeComponent = $state("");
-  activeComponent = component;
+  activeComponent = component ?? "";
   let CurrentComponent: Component<any, any, any> | undefined = $state(undefined);
   let currentProps = $state({});
   $effect(() => {
+    console.log(activeComponent);
     if (activeComponent === "goals") {
         CurrentComponent = GoalsEntry;
         currentProps = {
@@ -26,6 +30,7 @@
                         journal: "",
                         audioFiles: [],
                         goals: [goal],
+                        minutes: 0,
                     });
                     user.entries.sort((entryA, entryB) => dayjs(entryA.date).diff(dayjs(entryB.date)))
                     }
@@ -44,12 +49,29 @@
     else if (activeComponent === "logs") {
         CurrentComponent = PracticeLogs;
         currentProps = {
-            files: user.entries.find((entry) => entry.date === user.currentDate.format("MMMM D, YYYY"))?.audioFiles ?? []
+            files: user.entries.find((entry) => entry.date === user.currentDate.format("MMMM D, YYYY"))?.audioFiles ?? [],
+            onUpload: (fileURL: string) => {
+                const index = user.entries.findIndex((entry) => entry.date === user.currentDate.format("MMMM D, YYYY"));
+                if (index === -1) {
+                    user.entries.push({
+                        date: user.currentDate.format("MMMM D, YYYY"),
+                        journal: "",
+                        audioFiles: [fileURL],
+                        goals: [],
+                        minutes: 0,
+                    });
+                    user.entries.sort((entryA, entryB) => dayjs(entryA.date).diff(dayjs(entryB.date)))
+                    }
+                else {
+                    user.entries[index].audioFiles?.push(fileURL);
+                } 
+            }
         };
     }
-    else if (activeComponent === "splitter") {
+    else if (activeComponent.startsWith("ssplitter")) {
         CurrentComponent = SmallSplitter;
-        currentProps = {slot1: "", slot2: "", slot3: ""};
+        const slots = activeComponent.slice(9).split("-");
+        currentProps = {slot1: slots[0], slot2: slots[1], slot3: slots[2]};
     }
     else {
         CurrentComponent = undefined;
@@ -59,33 +81,46 @@
 </script>
 
 <main>
+    {#snippet body()}
+        <button onclick="{() => {activeComponent = "logs"; showModal = false;}}">Audio Logs</button>
+        <button onclick="{() => {activeComponent = "goals"; showModal = false;}}">Goals</button>
+        <button onclick="{() => {activeComponent = "ssplitter"; showModal = false;}}">Splitter</button>
+    {/snippet}
+    <Modal title="Select an entry type" show={showModal} content={body} onClose={() => {showModal = false}}></Modal>
     {#if CurrentComponent}
-        {#if activeComponent !== "splitter"}
+        <div class="close-container">
             <div class="close" onclick="{() => {activeComponent = "";}}">
                 <img src={Close} />
             </div>
-        {/if}
+        </div>
         <CurrentComponent {...currentProps}></CurrentComponent>        
     {:else}
-        <div class="add-entry" onclick="{() => {activeComponent = "logs"}}">
+        <div class="add-entry" onclick="{() => {showModal = true}}">
             <p>Add entry...</p>
         </div>    
     {/if}
 </main>
 
 <style>
+    main {
+        width: 100%;
+    }
+    .close-container {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        height: 15px;
+    }
     .close {
         display: flex;
         align-items: center;
         justify-content: center;
-        position: absolute;
-        z-index: 10;
         height: 15px;
         width: 15px;
         border-radius: 50%;
         margin: 0;
         padding: 0;
-        transform: translateX(345px) translateY(10px);
+        
         background-color: #d9d9d9;
 
         &:hover {
@@ -98,8 +133,8 @@
     }
     .add-entry {
         border: 5px #d9d9d9 dashed;
-        height: 175px;
-        width: 345px;
+        height: 100%;
+        width: 100%;
         border-radius: 15px;
         display: flex;
         align-items: center;

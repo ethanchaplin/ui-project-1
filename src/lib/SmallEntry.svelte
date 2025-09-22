@@ -1,22 +1,41 @@
 <script lang="ts">
   import type { Component } from "svelte";
-  import GoalsEntry from "./GoalsEntry.svelte";
-  import PracticeLogs from "./PracticeLogs.svelte";
   import { user } from "../user.svelte"
   import Close from "../assets/close.svg";
+  import Modal from "./Modal.svelte";
+  import TimeEntry from "./TimeEntry.svelte";
+  import dayjs from "dayjs";
+
+  let showModal = $state(false);
 
   let { component } = $props();
   let activeComponent = $state(component);
   let CurrentComponent: Component<any, any, any> | undefined = $state(undefined);
   let currentProps = $state({});
   $effect(() => {
-    if (component === "goals") {
-        CurrentComponent = GoalsEntry;
-        currentProps = {goals: [], checkedGoals: [], onToggleGoal: () => {}}
-    }
-    else if (component === "logs") {
-        CurrentComponent = PracticeLogs;
-        currentProps = {files: []};
+    if (activeComponent === "minutes") {
+        CurrentComponent = TimeEntry;
+        currentProps = {
+            minutes: user.entries.find((entry) => entry.date === user.currentDate.format("MMMM D, YYYY"))?.minutes ?? 0,
+            onUpdate: (minutes: string) => {
+                const index = user.entries.findIndex((entry) => entry.date === user.currentDate.format("MMMM D, YYYY"));
+                console.log(user.entries);
+                if (index === -1) {
+                    user.entries.push({
+                        date: user.currentDate.format("MMMM D, YYYY"),
+                        journal: "",
+                        audioFiles: [],
+                        goals: [],
+                        minutes: Number.parseInt(minutes, 10),
+                    });
+                    user.entries.sort((entryA, entryB) => dayjs(entryA.date).diff(dayjs(entryB.date)))
+                }
+                else {
+                    // console.log(user.entries[index]);
+                    user.entries[index].minutes = Number.parseInt(minutes, 10);
+                } 
+            }
+        }
     }
     else {
         CurrentComponent = undefined;
@@ -26,33 +45,43 @@
 </script>
 
 <main>
+    {#snippet body()}
+        <button onclick="{() => {activeComponent = "minutes"; showModal = false;}}">Minutes</button>
+    {/snippet}
+    <Modal title="Select an entry type" show={showModal} content={body} onClose={() => {showModal = false}}></Modal>
     {#if CurrentComponent}
         {#if activeComponent !== "splitter"}
-            <div class="close" onclick="{() => {activeComponent = "";}}">
-                <img src={Close} />
+            <div class="close-container">
+                <div class="close" onclick="{() => {activeComponent = "";}}">
+                    <img src={Close} />
+                </div>
             </div>
         {/if}
         <CurrentComponent {...currentProps}></CurrentComponent>        
     {:else}
-        <div class="add-entry" onclick="{() => {activeComponent = ""}}">
+        <div class="add-entry" onclick="{() => {showModal = true}}">
             <p>Add entry...</p>
         </div>    
     {/if}
 </main>
 
 <style>
+    .close-container {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        height: 15px;
+    }
     .close {
-        position: absolute;
-        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         height: 15px;
         width: 15px;
         border-radius: 50%;
         margin: 0;
         padding: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transform: translateX(330px) translateY(10px);
+        
         background-color: #d9d9d9;
 
         &:hover {

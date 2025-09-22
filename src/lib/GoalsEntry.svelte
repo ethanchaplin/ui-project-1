@@ -1,9 +1,29 @@
 <script lang="ts">
+  import { user } from '../user.svelte';
+  import Modal from './Modal.svelte';
+
   let { goals, checkedGoals, onToggleGoal } = $props();
+  let showModal = $state(false);
+  let modalText = $state("");
 </script>
 
 <main>
-    <div class="fog"></div>
+    {#snippet body()}
+        <div class="goal-entry">
+            <input bind:value={modalText}/>
+            <button onclick="{() => {
+                if (modalText !== "") {
+                    user.goals.push(modalText);
+                }
+                modalText = "";
+                showModal = false; 
+            }}">Add Goal</button>
+        </div>
+    {/snippet}
+    <Modal title="Add Goal" show={showModal} content={body} onClose={() => {
+        modalText = "";
+        showModal = false; 
+    }}></Modal>
     <h2>Goals</h2>
     <div class="goals">
         {#each goals as goal}
@@ -17,7 +37,7 @@
             </div>
         {/each}
     </div>
-    <div class="add-goal-container">
+    <div class="add-goal-container" onclick={() => {showModal = true;}}>
         <div class="add-goal">
             <p>Add new goal...</p>
         </div>
@@ -31,13 +51,17 @@
         margin-top: 0;
     }
     main {
-        width: 90%;
+        width: 98%;
     }
     input {
         display: flex;
     }
     p {
         margin: 0;
+    }
+    .goal-entry {
+        display: flex;
+        flex-direction: column;
     }
     .add-goal {
         height: 40px;

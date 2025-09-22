@@ -17,5 +17,6 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         height: 200px;
+        gap: 50px;
     }
 </style>

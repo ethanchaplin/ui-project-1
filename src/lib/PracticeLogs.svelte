@@ -1,10 +1,10 @@
 <script lang="ts">
   import AudioPlayer from "./AudioPlayer.svelte";
-  let { files } = $props();
+  let { files, onUpload } = $props();
+
 </script>
 
 <main>
-    <div class="fog"></div>
     <h2>Practice Logs</h2>
     <div class="audio-files">
         {#each files as file}
@@ -12,7 +12,19 @@
         {/each}
     </div>
     <div class="add-audio-container">
-        <div class="add-audio">
+        <input type="file" id="fileInput" style="display: none;" accept="audio/*" onchange={() => {
+            const fileIn = document.getElementById("fileInput") as HTMLInputElement;
+            if (fileIn.files) {
+                onUpload(URL.createObjectURL(fileIn.files[fileIn.files.length - 1]));
+            }
+        }}>
+        <div class="add-audio" onclick={
+            () => {
+                const fileInput = document.getElementById("fileInput") as HTMLInputElement;
+                fileInput?.click();
+            }
+        }
+        >
             <p>Add new recording...</p>
         </div>
     </div>
@@ -25,7 +37,7 @@
         margin-top: 0;
     }
     main {
-        width: 90%;
+        width: 98%;
     }
     .add-audio {
         height: 40px;
@@ -67,7 +79,7 @@
         pointer-events: none;
         position: absolute;
         z-index: 100;
-        width: 340px;
+        width: 345px;
         height: 131px;
         background: rgba(255, 255, 255, 0);
         background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 25%, rgba(255, 255, 255, 1) 25%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 87%, rgba(255, 255, 255, 1) 100%);

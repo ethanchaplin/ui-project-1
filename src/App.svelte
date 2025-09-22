@@ -2,12 +2,49 @@
   import DateChooser from "./lib/DateChooser.svelte";
   import dayjs, { Dayjs } from "dayjs";
   import LargeEntry from "./lib/LargeEntry.svelte";
-  import MediumSplitter from "./lib/MediumSplitter.svelte";
+  import SaveButton from "./assets/save.svg";
+  import SettingsButton from "./assets/settings.svg";
+  import EditButton from './assets/edit.svg'
   import { user } from "./user.svelte"
+  import Modal from "./lib/Modal.svelte";
+
+  let primaryColor = $state("#68CAFF");
+  let secondaryColor = $state("#D4F0FF");
+  let showModal = $state(false);
+
+  let avgGoalMinutes = $state(15);
 </script>
 
 <main>
-  <div class="navbar"></div>
+  {#snippet body()}
+      <div class="settings">
+        <div class="row">
+          <input type="color" bind:value={primaryColor}/>
+          <p>Primary Color</p>
+        </div>
+        <div class="row">
+          <input type="color" bind:value={secondaryColor}/>
+          <p>Secondary Color</p>
+        </div>
+        <button onclick="{
+          () => {primaryColor = "#68CAFF"; secondaryColor = "#D4F0FF"}
+        }">Reset Colors</button>
+        <div class="row">
+          <p>Daily Practice Goal</p>
+          <input type="number" bind:value={avgGoalMinutes} />
+        </div>
+      </div>
+  {/snippet}
+  <Modal title="Settings" show={showModal} content={body} onClose={() => {showModal = false}}></Modal>
+  <div class="navbar" style="background-color: {primaryColor}">
+    <h2>
+      InstruMental
+    </h2>
+    <div class="buttons">
+      <img src={SettingsButton} onclick="{() => showModal = true}"/>
+      <img src={SaveButton} />
+    </div>
+  </div>
   <div class="journal-margin">
     <div class="journal">
       <div class="main-journal">
@@ -15,12 +52,9 @@
           user.currentDate = date;
         }}></DateChooser>
         <div class="journal-entry {user.currentDate.isAfter(dayjs()) ? 'disabled': ''}">
-          <div class="date">
-            <h1>{user.currentDate.format('MMMM D, YYYY')}</h1>
-          </div>
           <div class="entries">
             <div class="entry-row">
-              <MediumSplitter slot1="goals" slot2="logs" slot3="goals"/>
+              <LargeEntry component="msplitterlogs=goals=ssplitterminutes"></LargeEntry>
             </div>
             <div class="entry-row">
               <LargeEntry component="journal"></LargeEntry>
@@ -29,13 +63,16 @@
         </div>
       </div>
       <div class="sidebar">
-        <div class="user-info card">
+        <div class="user-info card" style="background-color: {secondaryColor}">
           <h2>{user.name}</h2>
           <h3>Active since {user.entries[0].date}</h3>
           <p><b>{user.entries.length}</b> days entered</p>
         </div>
-        <div class="achievements card"></div>
-        <div class="trends card"></div>
+        <div class="achievements card" style="background-color: {secondaryColor}">
+          <h2>Daily Minutes Average</h2>
+          <p><b>{(user.entries.map((entry) => entry.minutes).reduce((a, b) => a + b) / user.entries.length).toFixed(2)}</b>/{avgGoalMinutes} minutes</p>
+        </div>
+        <div class="trends card" style="background-color: {secondaryColor}"></div>
       </div>
     </div>
   </div>
@@ -45,12 +82,40 @@
   main {
     padding: 0;
     margin: 0;
-    height: 100%;
+  }
+  .settings {
+    display: flex;
+    flex-direction: column;
+    margin-left: 15px;
+    font-weight: 600;
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
   }
   .navbar {
     min-height: 80px;
-    background-color: #68CAFF;
+    width: 100vw;
     filter: drop-shadow(0px 4px 4px #00000022);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .buttons {
+      margin-right: 2rem;
+      display: flex;
+      gap: 20px;
+    }
+    h2 {
+      padding: 0;
+      margin: 0 0 0 2rem;
+    }
+    img {
+      height: 25px;
+      width: 25px;
+    }
   }
   .date {
     text-align: left;
@@ -63,12 +128,16 @@
   }
   .journal-margin {
     margin: 0.5rem 2rem;
+    height: 100%;
   }
   .journal {
     display: flex;
     width: 100%;
     height: 100%;
     box-sizing: border-box;
+  }
+  .journal-entry {
+    margin-right: 2rem;
   }
   .main-journal {
     width: 80%;
@@ -89,7 +158,6 @@
   }
   .card {
     border-radius: 10px;
-    background-color: #D4F0FF;
     filter: drop-shadow(0px 4px 4px #00000033);
     z-index: 10;
     width: 300px;
@@ -122,6 +190,7 @@
   .entries {
     display: flex;
     flex-direction: column;
+    gap: 20px;
   }
   .entry-row {
     width: 98%;

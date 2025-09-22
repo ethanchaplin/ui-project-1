@@ -9,16 +9,16 @@
 </script>
 
 <main>
-    <div class="fog"></div>
     <div class="date-and-month">
         <h3>{currentDate.format('MMMM YYYY')}</h3>
         <div id="date-chooser" onwheel="{(event: WheelEvent) => {
+            console.log(event);
             const checkScroll = scrollX + event.deltaY;
-            if (checkScroll > 100) {
+            if (checkScroll >= 100) {
                 scrollX = 0;
                 currentDate = currentDate.subtract(1, 'day');
             }
-            else if (checkScroll < -100) {
+            else if (checkScroll <= -100) {
                 scrollX = 0;
                 currentDate = currentDate.add(1, 'day');
             }
@@ -30,7 +30,7 @@
             dateChooser?.classList.add('smooth-roll');
             dateChooser?.style.setProperty("transform", `translateX(${scrollX}px)`);
         }}">
-            {#each [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6] as offset}
+            {#each [-8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8] as offset}
             <div class="styled-date {currentDate.add(offset, 'day').isAfter(dayjs()) ? 'disabled' : (
                 currentDate.add(offset, 'day').date() === selectedDate.date() && currentDate.add(offset, 'day').month() === selectedDate.month() && currentDate.add(offset, 'day').year() === selectedDate.year()
             ) ? 'selected' : activeDates.includes(currentDate.add(offset, 'day').format("MMMM D, YYYY")) ? '' : 'inactive'}" onclick="{() => {
@@ -67,7 +67,7 @@
         z-index: 2;
         background: rgba(255, 255, 255, 0);
         background: linear-gradient(90deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 15%, rgba(255, 255, 255, 0) 85%, rgba(255, 255, 255, 1) 100%);
-        width: 1210px;
+        width: 78vw;
         height: 90px;
         left: 0;
         pointer-events: none;

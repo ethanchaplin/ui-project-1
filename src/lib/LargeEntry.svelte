@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Component } from "svelte";
   import JournalEntry from "./JournalEntry.svelte";
+  import MediumSplitter from "./MediumSplitter.svelte";
   let { component } = $props();
   let activeComponent = $state(component);
   let CurrentComponent: Component<any, any, any> | undefined = $state(undefined);
@@ -8,6 +9,8 @@
   import { user } from "../user.svelte";
   import Close from "../assets/close.svg";
   import dayjs from "dayjs";
+  import Modal from "./Modal.svelte";
+  let showModal = $state(false);
 
   $effect(() => {
     if (activeComponent === "journal") {
@@ -22,6 +25,7 @@
                     journal: newText,
                     audioFiles: [],
                     goals: [],
+                    minutes: 0,
                     });
                     user.entries.sort((entryA, entryB) => dayjs(entryA.date).diff(dayjs(entryB.date)))
                 }
@@ -31,6 +35,11 @@
             }
         }
     }
+    else if (activeComponent.startsWith("msplitter")) {
+        CurrentComponent = MediumSplitter;
+        const slots = activeComponent.slice(9).split("=");
+        currentProps = {slot1: slots[0], slot2: slots[1], slot3: slots[2]};
+    }
     else {
         CurrentComponent = undefined;
     }
@@ -38,15 +47,20 @@
 </script>
 
 <main>
+    {#snippet body()}
+        <button onclick="{() => {activeComponent = "journal"; showModal = false;}}">Journal</button>
+        <button onclick="{() => {activeComponent = "msplitter"; showModal = false;}}">Splitter</button>
+    {/snippet}
+    <Modal title="Select an entry type" show={showModal} content={body} onClose={() => {showModal = false}}></Modal>
     {#if CurrentComponent}
-        {#if activeComponent !== "splitter"}
+        <div class="close-container">
             <div class="close" onclick="{() => {activeComponent = "";}}">
                 <img src={Close} />
             </div>
-        {/if}
+        </div>
         <CurrentComponent {...currentProps}></CurrentComponent>
     {:else}
-        <div class="add-entry" onclick="{() => {activeComponent = "journal"}}">
+        <div class="add-entry" onclick="{() => {showModal = true}}">
             <p>Add entry...</p>
         </div>    
     {/if}
@@ -57,18 +71,22 @@
         grid-column: span 3 / span 3;
         width: 100%;
     }
+    .close-container {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        height: 15px;
+    }
     .close {
         display: flex;
         align-items: center;
         justify-content: center;
-        position: absolute;
-        z-index: 10;
         height: 15px;
         width: 15px;
         border-radius: 50%;
         margin: 0;
         padding: 0;
-        transform: translateX(1120px) translateY(10px);
+        
         background-color: #d9d9d9;
 
         &:hover {
@@ -82,7 +100,7 @@
     .add-entry {
         border: 5px #d9d9d9 dashed;
         height: 205px;
-        width: 1120px;
+        width: 100%;
         border-radius: 15px;
         display: flex;
         align-items: center;
