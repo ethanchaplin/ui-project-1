@@ -2,7 +2,7 @@
   import type { Component } from "svelte";
   import JournalEntry from "./JournalEntry.svelte";
   import MediumSplitter from "./MediumSplitter.svelte";
-  let { component } = $props();
+  let { component, editMode } = $props();
   let activeComponent = $state(component);
   let CurrentComponent: Component<any, any, any> | undefined =
     $state(undefined);
@@ -11,7 +11,9 @@
   import Close from "../assets/close.svg";
   import dayjs from "dayjs";
   import Modal from "./Modal.svelte";
+  import CornerAlert from "./CornerAlert.svelte";
   let showModal = $state(false);
+  let alertVisible = $state(false);
 
   $effect(() => {
     if (activeComponent === "journal") {
@@ -32,18 +34,31 @@
               goals: [],
               minutes: 0,
             });
+            alertVisible = true;
+            setTimeout(() => {
+              alertVisible = false;
+            }, 2500);
             user.entries.sort((entryA, entryB) =>
               dayjs(entryA.date).diff(dayjs(entryB.date))
             );
           } else {
             user.entries[index].journal = newText;
+            alertVisible = true;
+            setTimeout(() => {
+              alertVisible = false;
+            }, 2500);
           }
         },
       };
     } else if (activeComponent.startsWith("msplitter")) {
       CurrentComponent = MediumSplitter;
       const slots = activeComponent.slice(9).split("=");
-      currentProps = { slot1: slots[0], slot2: slots[1], slot3: slots[2] };
+      currentProps = {
+        slot1: slots[0],
+        slot2: slots[1],
+        slot3: slots[2],
+        editMode,
+      };
     } else {
       CurrentComponent = undefined;
     }
@@ -74,18 +89,20 @@
     }}
   ></Modal>
   {#if CurrentComponent}
-    <div class="close-container">
-      <div
-        class="close"
-        onclick={() => {
-          activeComponent = "";
-        }}
-      >
-        <img src={Close} />
+    {#if editMode}
+      <div class="close-container">
+        <div
+          class="close"
+          onclick={() => {
+            activeComponent = "";
+          }}
+        >
+          <img src={Close} />
+        </div>
       </div>
-    </div>
+    {/if}
     <CurrentComponent {...currentProps}></CurrentComponent>
-  {:else}
+  {:else if editMode}
     <div
       class="add-entry"
       onclick={() => {
@@ -95,6 +112,7 @@
       <p>Add entry...</p>
     </div>
   {/if}
+  <CornerAlert visible={alertVisible}></CornerAlert>
 </main>
 
 <style>

@@ -14,7 +14,6 @@
     <div
       id="date-chooser"
       onwheel={(event: WheelEvent) => {
-        console.log(event);
         const checkScroll = scrollX + event.deltaY;
         if (checkScroll >= 100) {
           scrollX = 0;
@@ -31,7 +30,7 @@
         dateChooser?.style.setProperty("transform", `translateX(${scrollX}px)`);
       }}
     >
-      {#each [-8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8] as offset}
+      {#each [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5] as offset}
         <div
           class="styled-date {currentDate.add(offset, 'day').isAfter(dayjs())
             ? 'disabled'
@@ -72,7 +71,7 @@
     margin: 0;
   }
   #date-chooser {
-    max-height: 5rem;
+    max-height: 6rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -99,7 +98,8 @@
     flex-direction: column;
     align-items: center;
     border-bottom: solid black 2px;
-    padding-bottom: 5px;
+    padding-bottom: 10px;
+    margin-right: 3rem;
   }
   .selected {
     color: #68caff;

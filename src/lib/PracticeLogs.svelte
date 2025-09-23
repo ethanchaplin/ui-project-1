@@ -45,6 +45,7 @@
   }
   main {
     width: 98%;
+    height: 150px;
   }
   .add-audio {
     height: 40px;
@@ -68,7 +69,7 @@
     display: flex;
     flex-direction: column;
     justify-content: start;
-    max-height: 75px;
+    max-height: 125px;
     width: 100%;
     padding: 10px;
     gap: 15px;
@@ -81,22 +82,5 @@
     display: flex;
     align-items: center;
     justify-content: center;
-  }
-  .fog {
-    pointer-events: none;
-    position: absolute;
-    z-index: 100;
-    width: 345px;
-    height: 131px;
-    background: rgba(255, 255, 255, 0);
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0) 25%,
-      rgba(255, 255, 255, 1) 25%,
-      rgba(255, 255, 255, 0) 40%,
-      rgba(255, 255, 255, 0) 87%,
-      rgba(255, 255, 255, 1) 100%
-    );
   }
 </style>

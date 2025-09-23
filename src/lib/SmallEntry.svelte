@@ -5,10 +5,12 @@
   import Modal from "./Modal.svelte";
   import TimeEntry from "./TimeEntry.svelte";
   import dayjs from "dayjs";
+  import CornerAlert from "./CornerAlert.svelte";
 
+  let alertVisible = $state(false);
   let showModal = $state(false);
 
-  let { component } = $props();
+  let { component, editMode } = $props();
   let activeComponent = $state(component);
   let CurrentComponent: Component<any, any, any> | undefined =
     $state(undefined);
@@ -25,7 +27,6 @@
           const index = user.entries.findIndex(
             (entry) => entry.date === user.currentDate.format("MMMM D, YYYY")
           );
-          console.log(user.entries);
           if (index === -1) {
             user.entries.push({
               date: user.currentDate.format("MMMM D, YYYY"),
@@ -34,12 +35,19 @@
               goals: [],
               minutes: Number.parseInt(minutes, 10),
             });
+            alertVisible = true;
+            setTimeout(() => {
+              alertVisible = false;
+            }, 2500);
             user.entries.sort((entryA, entryB) =>
               dayjs(entryA.date).diff(dayjs(entryB.date))
             );
           } else {
-            // console.log(user.entries[index]);
             user.entries[index].minutes = Number.parseInt(minutes, 10);
+            alertVisible = true;
+            setTimeout(() => {
+              alertVisible = false;
+            }, 2500);
           }
         },
       };
@@ -67,7 +75,7 @@
     }}
   ></Modal>
   {#if CurrentComponent}
-    {#if activeComponent !== "splitter"}
+    {#if editMode}
       <div class="close-container">
         <div
           class="close"
@@ -80,7 +88,7 @@
       </div>
     {/if}
     <CurrentComponent {...currentProps}></CurrentComponent>
-  {:else}
+  {:else if editMode}
     <div
       class="add-entry"
       onclick={() => {
@@ -90,9 +98,13 @@
       <p>Add entry...</p>
     </div>
   {/if}
+  <CornerAlert visible={alertVisible}></CornerAlert>
 </main>
 
 <style>
+  main {
+    height: 100%;
+  }
   .close-container {
     width: 100%;
     display: flex;

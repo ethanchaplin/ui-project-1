@@ -4,7 +4,7 @@ import Audio2 from './assets/drum beat.mp3'
 import Audio3 from './assets/Acoustic loop.mp3'
 export const user = $state({
     name: 'Ethan Chaplin',
-    goals: ["Practice picking", "Practice chord shapes", "GEE", "TAR"],
+    goals: ["Practice picking", "Practice chord shapes", "Practice shiver", "Strumming patterns"],
     currentDate: dayjs(),
     entries: [
       {

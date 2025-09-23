@@ -12,13 +12,14 @@
     <div class="goal-entry">
       <input bind:value={modalText} />
       <button
+        class="submit-button"
         onclick={() => {
           if (modalText !== "") {
             user.goals.push(modalText);
           }
           modalText = "";
           showModal = false;
-        }}>Add Goal</button
+        }}>Submit</button
       >
     </div>
   {/snippet}
@@ -66,6 +67,7 @@
   }
   main {
     width: 98%;
+    height: 100%;
   }
   input {
     display: flex;
@@ -76,6 +78,15 @@
   .goal-entry {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: center;
+    gap: 15px;
+    input {
+      height: 30px;
+      width: 300px;
+      border-radius: 7px;
+    }
   }
   .add-goal {
     height: 40px;
@@ -102,7 +113,7 @@
     padding: 10px;
     gap: 15px;
     overflow: auto;
-    max-height: 75px;
+    max-height: 125px;
   }
   .add-goal-container {
     width: 100%;

@@ -7,12 +7,15 @@
   import EditButton from "./assets/edit.svg";
   import { user } from "./user.svelte";
   import Modal from "./lib/Modal.svelte";
+  import ExampleGraph from "./assets/example_graph.svg";
 
   let primaryColor = $state("#68CAFF");
   let secondaryColor = $state("#D4F0FF");
   let showModal = $state(false);
 
   let avgGoalMinutes = $state(15);
+
+  let editMode = $state(false);
 </script>
 
 <main>
@@ -49,8 +52,17 @@
   <div class="navbar" style="background-color: {primaryColor}">
     <h2>InstruMental</h2>
     <div class="buttons">
-      <img src={SettingsButton} onclick={() => (showModal = true)} />
-      <img src={SaveButton} />
+      <div class="ico-button">
+        <img src={SettingsButton} onclick={() => (showModal = true)} />
+      </div>
+      <div class="ico-button">
+        <img
+          src={editMode ? SaveButton : EditButton}
+          onclick={() => {
+            editMode = !editMode;
+          }}
+        />
+      </div>
     </div>
   </div>
   <div class="journal-margin">
@@ -70,11 +82,13 @@
         >
           <div class="entries">
             <div class="entry-row">
-              <LargeEntry component="msplitterlogs=goals=ssplitterminutes"
+              <LargeEntry
+                component="msplitterlogs=goals=ssplitterminutes"
+                {editMode}
               ></LargeEntry>
             </div>
             <div class="entry-row">
-              <LargeEntry component="journal"></LargeEntry>
+              <LargeEntry component="journal" {editMode}></LargeEntry>
             </div>
           </div>
         </div>
@@ -100,10 +114,10 @@
             >/{avgGoalMinutes} minutes
           </p>
         </div>
-        <div
-          class="trends card"
-          style="background-color: {secondaryColor}"
-        ></div>
+        <div class="trends card" style="background-color: {secondaryColor}">
+          <h2>Trends</h2>
+          <img src={ExampleGraph} />
+        </div>
       </div>
     </div>
   </div>
@@ -143,9 +157,25 @@
       padding: 0;
       margin: 0 0 0 2rem;
     }
+  }
+  .ico-button {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
     img {
       height: 25px;
       width: 25px;
+      cursor: pointer;
+    }
+    &:hover {
+      background-color: #00000044;
+    }
+
+    &:active {
+      background-color: #00000066;
     }
   }
   .date {
@@ -169,6 +199,7 @@
   }
   .journal-entry {
     margin-right: 2rem;
+    margin-top: 1rem;
   }
   .main-journal {
     width: 80%;
@@ -193,6 +224,9 @@
     z-index: 10;
     width: 300px;
     padding: 16px;
+    h2 {
+      margin-top: 0px;
+    }
   }
   .user-info {
     height: 200px;
@@ -221,7 +255,7 @@
   .entries {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 5px;
   }
   .entry-row {
     width: 98%;

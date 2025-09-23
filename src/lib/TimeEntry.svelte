@@ -23,5 +23,11 @@
   }
   main {
     width: 98%;
+    height: 150px;
+  }
+  input {
+    width: 100%;
+    height: 35px;
+    border-radius: 10px;
   }
 </style>

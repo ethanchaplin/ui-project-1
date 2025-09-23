@@ -1,6 +1,11 @@
 <script lang="ts">
   import Close from "../assets/close.svg";
   const { title, show, content, onClose } = $props();
+  window.addEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      onClose();
+    }
+  });
 </script>
 
 <main class={show ? "show" : "hide"}>
@@ -66,7 +71,7 @@
   .modal-card {
     background-color: white;
     border-radius: 10px;
-    height: 40vh;
+    height: 50vh;
     width: 40vw;
     text-align: center;
     pointer-events: all;

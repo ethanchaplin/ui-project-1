@@ -65,7 +65,6 @@
         const audioElement = document.getElementById(
           `audio-${src}`
         ) as HTMLAudioElement;
-        console.log(lengthSec);
         if (timeoutId === -1) {
           timeoutId = setInterval(() => {
             amountPlayed += 100 / (lengthSec * 1000);
